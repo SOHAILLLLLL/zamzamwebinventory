@@ -21,7 +21,7 @@ export interface SaleLabelData {
   customerName: string
   customerMobile: string | null
   customerAddress: string | null
-  itemDescriptions: string[]
+  items: { description: string; quantity: number }[]
 }
 
 // "A4 2x2": 2 columns x 2 rows of 105 x 148.5mm labels, filling a full A4 page exactly
@@ -169,8 +169,9 @@ export async function buildSaleLabelSheetPdf(sales: SaleLabelData[]): Promise<Bl
     let wrappedLines: string[] = []
     for (const tier of ITEM_TEXT_TIERS) {
       doc.setFontSize(tier.fontSize)
-      const lines = sale.itemDescriptions.flatMap(
-        (description) => doc.splitTextToSize(`• ${description}`, contentWidth) as string[],
+      const lines = sale.items.flatMap(
+        ({ description, quantity }) =>
+          doc.splitTextToSize(`• ${description} × ${quantity}`, contentWidth) as string[],
       )
       if (lines.length * tier.lineHeight <= availableHeight || tier === ITEM_TEXT_TIERS[ITEM_TEXT_TIERS.length - 1]) {
         chosenTier = tier

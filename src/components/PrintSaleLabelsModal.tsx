@@ -27,7 +27,7 @@ function toLabelData(sale: SaleListItem): SaleLabelData {
     customerName: sale.customer?.name || 'Walk-in',
     customerMobile: sale.customer?.mobile ?? null,
     customerAddress: [sale.customer?.address, sale.customer?.city, sale.customer?.state].filter(Boolean).join(', ') || null,
-    itemDescriptions: sale.sale_item.map((item) => item.description),
+    items: sale.sale_item.map((item) => ({ description: item.description, quantity: item.quantity })),
   }
 }
 
