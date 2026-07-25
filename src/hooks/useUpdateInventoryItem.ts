@@ -14,6 +14,7 @@ export type InventoryItemUpdate = Partial<
     | 'price'
     | 'shelf_location'
     | 'status'
+    | 'quantity'
   >
 >
 

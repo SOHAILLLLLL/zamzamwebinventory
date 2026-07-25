@@ -68,6 +68,12 @@
   max-width: 100px;
 }
 
+.previewQuantity {
+  flex-shrink: 0;
+  font-weight: 600;
+  color: var(--accent);
+}
+
 .offsets {
   display: flex;
   flex-wrap: wrap;
