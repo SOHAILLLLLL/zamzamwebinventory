@@ -33,6 +33,7 @@ interface EditFormState {
   shelf_location: string
   price: string
   status: string
+  quantity: string
 }
 
 function toFormState(item: InventoryListItem): EditFormState {
@@ -46,6 +47,7 @@ function toFormState(item: InventoryListItem): EditFormState {
     shelf_location: item.shelf_location ?? '',
     price: item.price != null ? String(item.price) : '',
     status: item.status,
+    quantity: item.quantity != null ? String(item.quantity) : '1',
   }
 }
 
@@ -121,6 +123,12 @@ export function ItemDetailPage() {
       price = parsed
     }
 
+    const parsedQuantity = Number(form.quantity)
+    if (!Number.isInteger(parsedQuantity) || parsedQuantity < 1) {
+      setFormError('Quantity must be a whole number of at least 1.')
+      return
+    }
+
     setFormError(null)
 
     const updates: InventoryItemUpdate = {
@@ -133,6 +141,7 @@ export function ItemDetailPage() {
       shelf_location: form.shelf_location.trim() || null,
       price,
       status: form.status,
+      quantity: parsedQuantity,
     }
 
     try {
@@ -355,6 +364,18 @@ export function ItemDetailPage() {
               />
             </label>
             <label className={detailStyles.field}>
+              <span className={detailStyles.fieldLabel}>Quantity</span>
+              <input
+                className={detailStyles.fieldInput}
+                type="number"
+                min="1"
+                step="1"
+                inputMode="numeric"
+                value={form.quantity}
+                onChange={(event) => setForm((prev) => (prev ? { ...prev, quantity: event.target.value } : prev))}
+              />
+            </label>
+            <label className={detailStyles.field}>
               <span className={detailStyles.fieldLabel}>Status</span>
               <select
                 className={detailStyles.fieldInput}
@@ -399,6 +420,7 @@ export function ItemDetailPage() {
           <DetailSection title="Inventory">
             <DetailRow label="Shelf location" value={item.shelf_location || 'Unassigned'} />
             <DetailRow label="Price" value={item.price != null ? currency.format(item.price) : '—'} />
+            <DetailRow label="Quantity" value={String(item.quantity ?? 1)} />
             <DetailRow label="Listed" value={new Date(item.created_at).toLocaleDateString('en-IN')} />
           </DetailSection>
         </>

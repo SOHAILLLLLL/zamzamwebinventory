@@ -14,6 +14,11 @@ interface PrintLabelsModalProps {
 
 const LABELS_PER_SHEET = 24
 
+function copiesFor(item: InventoryListItem) {
+  const quantity = item.quantity != null ? Math.round(item.quantity) : 1
+  return Math.max(1, quantity)
+}
+
 export function PrintLabelsModal({ items, onClose }: PrintLabelsModalProps) {
   const [offsetX, setOffsetX] = useState('0')
   const [offsetY, setOffsetY] = useState('0')
@@ -21,23 +26,27 @@ export function PrintLabelsModal({ items, onClose }: PrintLabelsModalProps) {
   const [error, setError] = useState<string | null>(null)
 
   const missingLocation = items.filter((item) => !item.shelf_location).length
-  const sheetCount = Math.ceil(items.length / LABELS_PER_SHEET)
+  const totalLabels = items.reduce((sum, item) => sum + copiesFor(item), 0)
+  const sheetCount = Math.ceil(totalLabels / LABELS_PER_SHEET)
 
   async function handleGenerate() {
     setGenerating(true)
     setError(null)
     try {
-      const labelData: LabelData[] = items.map((item) => ({
-        id: item.id,
-        sku: item.sku,
-        qrValue: `${window.location.origin}/items/${encodeURIComponent(item.sku)}`,
-        shelfLocation: item.shelf_location,
-      }))
+      const labelData: LabelData[] = items.flatMap((item) => {
+        const label = {
+          id: item.id,
+          sku: item.sku,
+          qrValue: `${window.location.origin}/items/${encodeURIComponent(item.sku)}`,
+          shelfLocation: item.shelf_location,
+        }
+        return Array.from({ length: copiesFor(item) }, () => label)
+      })
       const blob = await buildLabelSheetPdf(labelData, {
         offsetXMm: Number(offsetX) || 0,
         offsetYMm: Number(offsetY) || 0,
       })
-      await sharePdf(blob, `zamzam-labels-${items.length}.pdf`, 'ZamZam item labels')
+      await sharePdf(blob, `zamzam-labels-${totalLabels}.pdf`, 'ZamZam item labels')
       onClose()
     } catch {
       setError("Couldn't generate the label sheet. Try again.")
@@ -49,7 +58,7 @@ export function PrintLabelsModal({ items, onClose }: PrintLabelsModalProps) {
   return (
     <Modal title="Print labels" onClose={onClose}>
       <p className={styles.summary}>
-        {items.length} label{items.length === 1 ? '' : 's'} · {sheetCount} A4 sheet{sheetCount === 1 ? '' : 's'} (3 × 8,
+        {totalLabels} label{totalLabels === 1 ? '' : 's'} · {sheetCount} A4 sheet{sheetCount === 1 ? '' : 's'} (3 × 8,
         70 × 37.1mm each)
       </p>
 
@@ -62,13 +71,17 @@ export function PrintLabelsModal({ items, onClose }: PrintLabelsModalProps) {
       )}
 
       <ul className={styles.preview}>
-        {items.map((item) => (
-          <li key={item.id} className={styles.previewRow}>
-            <span className={styles.previewSku}>{item.sku}</span>
-            <span className={styles.previewName}>{item.item_name}</span>
-            <span className={styles.previewLocation}>{item.shelf_location || '—'}</span>
-          </li>
-        ))}
+        {items.map((item) => {
+          const copies = copiesFor(item)
+          return (
+            <li key={item.id} className={styles.previewRow}>
+              <span className={styles.previewSku}>{item.sku}</span>
+              <span className={styles.previewName}>{item.item_name}</span>
+              <span className={styles.previewLocation}>{item.shelf_location || '—'}</span>
+              {copies > 1 && <span className={styles.previewQuantity}>× {copies}</span>}
+            </li>
+          )
+        })}
       </ul>
 
       <div className={styles.offsets}>

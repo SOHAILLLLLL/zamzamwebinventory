@@ -66,6 +66,7 @@ export interface InventoryItem {
   is_bk: boolean
   item_name: string
   part_number: string | null
+  quantity: number | null
 }
 
 export interface Fitment {
