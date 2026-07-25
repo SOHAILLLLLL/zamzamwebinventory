@@ -87,6 +87,7 @@ export function SalesPage() {
   const [addSaleOpen, setAddSaleOpen] = useState(false)
   const [editSaleTarget, setEditSaleTarget] = useState<SaleListItem | null>(null)
   const [reportOpen, setReportOpen] = useState(false)
+  const [reportSelectedSales, setReportSelectedSales] = useState<SaleListItem[] | null>(null)
 
   const salesQuery = useSales()
   const deleteSale = useDeleteSale()
@@ -163,6 +164,11 @@ export function SalesPage() {
   function handlePrintSelected() {
     const items = (salesQuery.data ?? []).filter((sale) => selectedIds.has(sale.id))
     if (items.length > 0) setPrintSales(items)
+  }
+
+  function handleReportSelected() {
+    const items = (salesQuery.data ?? []).filter((sale) => selectedIds.has(sale.id))
+    if (items.length > 0) setReportSelectedSales(items)
   }
 
   return (
@@ -278,6 +284,15 @@ export function SalesPage() {
           </button>
           <button
             type="button"
+            className={styles.selectionAction}
+            onClick={handleReportSelected}
+            disabled={selectedIds.size === 0}
+          >
+            <FileDown size={15} />
+            Report
+          </button>
+          <button
+            type="button"
             className={styles.selectionPrimary}
             onClick={handlePrintSelected}
             disabled={selectedIds.size === 0}
@@ -289,6 +304,14 @@ export function SalesPage() {
       )}
 
       {printSales && <PrintSaleLabelsModal sales={printSales} onClose={() => setPrintSales(null)} />}
+
+      {reportSelectedSales && (
+        <SalesReportModal
+          sales={salesQuery.data ?? []}
+          selectedSales={reportSelectedSales}
+          onClose={() => setReportSelectedSales(null)}
+        />
+      )}
 
       {addSaleOpen && <SaleFormWizard onClose={() => setAddSaleOpen(false)} />}
       {editSaleTarget && <SaleFormWizard sale={editSaleTarget} onClose={() => setEditSaleTarget(null)} />}
