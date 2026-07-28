@@ -164,3 +164,33 @@ export interface InventoryListItem extends InventoryItem {
 export interface DonorVehicleListItem extends DonorVehicle {
   vehicle_application: VehicleApplicationSummary | null
 }
+
+// Column-whitelisted shape returned by the public_item_lookup Postgres view -- the ONLY
+// data an anonymous (logged-out) /items/:sku visitor can see. Deliberately NOT derived
+// from InventoryItem/InventoryListItem/DonorVehicle: those types are free to grow new
+// fields for the staff app without this type picking them up by accident. Keep this in
+// exact sync with the SELECT list in
+// supabase/migrations/20260728120000_public_item_view.sql.
+export interface PublicItemView {
+  sku: string
+  item_name: string | null
+  part_number: string | null
+  condition_grade: string | null
+  tested: boolean | null
+  price: number | null
+  status: string
+  quantity: number | null
+  photos: string[]
+  part_type: string | null
+  category: string | null
+  primary_oem_number: string | null
+  part_description: string | null
+  side: string | null
+  make: string | null
+  model: string | null
+  variant: string | null
+  generation_code: string | null
+  year_from: number | null
+  year_to: number | null
+  body_style: string | null
+}
