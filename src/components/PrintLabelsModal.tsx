@@ -39,6 +39,8 @@ export function PrintLabelsModal({ items, onClose }: PrintLabelsModalProps) {
           sku: item.sku,
           qrValue: `${window.location.origin}/items/${encodeURIComponent(item.sku)}`,
           shelfLocation: item.shelf_location,
+          make: item.donor_vehicle?.vehicle_application?.make ?? null,
+          partNumber: item.part_number || item.part_catalog?.primary_oem_number || null,
         }
         return Array.from({ length: copiesFor(item) }, () => label)
       })
