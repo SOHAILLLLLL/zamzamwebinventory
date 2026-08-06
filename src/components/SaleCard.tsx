@@ -1,4 +1,4 @@
-import { MoreVertical, Package, PackageCheck, Printer, Trash2, Truck } from 'lucide-react'
+import { MessageCircle, MoreVertical, Package, PackageCheck, Printer, Trash2, Truck } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import type { SaleListItem } from '../types/db'
 import { Badge } from './Badge'
@@ -10,6 +10,7 @@ interface SaleCardProps {
   onOpen: () => void
   onDelete: () => void
   onPrintLabel: () => void
+  onWhatsApp: () => void
   selectionMode?: boolean
   selected?: boolean
   onToggleSelect?: () => void
@@ -24,6 +25,7 @@ export function SaleCard({
   onOpen,
   onDelete,
   onPrintLabel,
+  onWhatsApp,
   selectionMode,
   selected,
   onToggleSelect,
@@ -82,6 +84,20 @@ export function SaleCard({
               {selected && <span className={styles.selectDot} />}
             </span>
           ) : (
+            <button
+              type="button"
+              className={styles.whatsappButton}
+              aria-label="Message customer on WhatsApp"
+              onClick={(event) => {
+                event.stopPropagation()
+                onWhatsApp()
+              }}
+            >
+              <MessageCircle size={16} />
+            </button>
+          )}
+
+          {selectionMode ? null : (
             <div ref={rootRef} className={cardMenuStyles.root} onClick={(event) => event.stopPropagation()}>
               <button
                 type="button"

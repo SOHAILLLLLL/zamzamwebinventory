@@ -111,6 +111,7 @@
   padding-top: 2px;
 }
 
+.whatsappAction,
 .secondaryAction,
 .completeAction {
   display: flex;
@@ -122,6 +123,19 @@
   font-size: 13px;
   font-weight: 600;
   transition: transform 160ms var(--ease-out), background 150ms ease, border-color 150ms ease;
+}
+
+.whatsappAction {
+  background: var(--success-bg);
+  color: var(--success);
+}
+
+.whatsappAction:hover {
+  border-color: var(--success);
+}
+
+.whatsappAction:active {
+  transform: scale(0.97);
 }
 
 .secondaryAction {

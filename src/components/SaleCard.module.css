@@ -71,6 +71,28 @@
   gap: 8px;
 }
 
+.whatsappButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: var(--success-bg);
+  color: var(--success);
+  transition: background 150ms ease, transform 160ms var(--ease-out);
+}
+
+.whatsappButton:hover {
+  background: color-mix(in srgb, var(--success) 20%, transparent);
+}
+
+.whatsappButton:active {
+  transform: scale(0.92);
+}
+
 .transportTag {
   display: inline-flex;
   align-items: center;
