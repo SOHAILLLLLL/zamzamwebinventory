@@ -212,6 +212,13 @@
   transform: scale(0.96);
 }
 
+@media (max-width: 719.98px) {
+  .addSaleFab,
+  .selectionBar {
+    bottom: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom) + 14px);
+  }
+}
+
 .selectionPrimary:disabled {
   opacity: 0.5;
   cursor: not-allowed;

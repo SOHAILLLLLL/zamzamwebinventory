@@ -1,8 +1,10 @@
 import { Route, Routes } from 'react-router-dom'
+import { BottomNav } from './components/BottomNav'
 import { CarUploadStatusBar } from './components/CarUploadStatusBar'
 import { Navbar } from './components/Navbar'
 import { useAuth } from './hooks/useAuth'
 import { CarDetailPage } from './pages/CarDetailPage'
+import { CustomersPage } from './pages/CustomersPage'
 import { InventoryPage } from './pages/InventoryPage'
 import { ItemDetailPage } from './pages/ItemDetailPage'
 import { LoginPage } from './pages/LoginPage'
@@ -25,9 +27,11 @@ function App() {
           <Route path="/cars/:id" element={<CarDetailPage />} />
           <Route path="/sales" element={<SalesPage />} />
           <Route path="/replacements" element={<ReplacementsPage />} />
+          <Route path="/customers" element={<CustomersPage />} />
         </Routes>
       </main>
       <CarUploadStatusBar />
+      <BottomNav />
     </>
   )
 }

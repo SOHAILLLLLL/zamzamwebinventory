@@ -43,6 +43,8 @@
   --radius-lg: 20px;
   --radius-pill: 999px;
 
+  --bottom-nav-height: 58px;
+
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 
   --sans: 'Segoe UI', system-ui, Roboto, Helvetica, Arial, sans-serif;
@@ -145,6 +147,12 @@ a {
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 719.98px) {
+  main {
+    padding-bottom: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom));
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
