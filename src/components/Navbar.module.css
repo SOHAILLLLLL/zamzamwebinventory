@@ -37,11 +37,16 @@
   object-fit: contain;
 }
 
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
 .desktopNav {
   display: none;
   align-items: center;
   gap: 4px;
-  margin-left: auto;
 }
 
 .link {
@@ -74,12 +79,14 @@
 .signOut {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 7px;
-  margin-left: 6px;
-  padding: 8px 14px;
+  width: 36px;
+  height: 36px;
+  padding: 0;
   border: 1px solid var(--panel-border);
-  border-radius: var(--radius-pill);
-  background: transparent;
+  border-radius: var(--radius-sm);
+  background: var(--panel-bg-elevated);
   font-size: 14px;
   font-weight: 600;
   color: var(--panel-text-muted);
@@ -87,60 +94,15 @@
 }
 
 .signOut:hover {
-  background: var(--panel-bg-elevated);
   color: var(--panel-text);
 }
 
 .signOut:active {
-  transform: scale(0.97);
-}
-
-.menuButton {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  border: 1px solid var(--panel-border);
-  border-radius: var(--radius-sm);
-  background: var(--panel-bg-elevated);
-  color: var(--panel-text);
-  margin-left: auto;
-  transition: transform 160ms var(--ease-out);
-}
-
-.menuButton:active {
   transform: scale(0.94);
 }
 
-.mobileNav {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 8px 12px 14px;
-  border-top: 1px solid var(--panel-border);
-}
-
-.mobileLink {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 11px 12px;
-  border-radius: var(--radius-sm);
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--panel-text-muted);
-  text-decoration: none;
-  transition: background 150ms ease, color 150ms ease;
-}
-
-.mobileLink:hover {
-  background: var(--panel-bg-elevated);
-  color: var(--panel-text);
-}
-
-.mobileLink:active {
-  transform: scale(0.98);
+.signOutLabel {
+  display: none;
 }
 
 @media (min-width: 720px) {
@@ -148,7 +110,23 @@
     display: flex;
   }
 
-  .menuButton {
-    display: none;
+  .signOut {
+    width: auto;
+    height: auto;
+    padding: 8px 14px;
+    border-radius: var(--radius-pill);
+    background: transparent;
+  }
+
+  .signOut:hover {
+    background: var(--panel-bg-elevated);
+  }
+
+  .signOut:active {
+    transform: scale(0.97);
+  }
+
+  .signOutLabel {
+    display: inline;
   }
 }

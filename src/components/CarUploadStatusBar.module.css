@@ -9,6 +9,12 @@
   width: min(320px, calc(100vw - 32px));
 }
 
+@media (max-width: 719.98px) {
+  .stack {
+    bottom: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom) + 12px);
+  }
+}
+
 .bar {
   display: flex;
   align-items: center;

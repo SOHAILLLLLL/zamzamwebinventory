@@ -119,6 +119,13 @@
   max-width: calc(100vw - 32px);
 }
 
+@media (max-width: 719.98px) {
+  .addPartFab,
+  .selectionBar {
+    bottom: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom) + 14px);
+  }
+}
+
 .selectionCount {
   padding: 0 6px 0 8px;
   color: var(--panel-text);
