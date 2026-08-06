@@ -1,4 +1,4 @@
-import { CheckCircle2, Tag, Truck, User } from 'lucide-react'
+import { CheckCircle2, MessageCircle, Tag, Truck, User } from 'lucide-react'
 import type { Replacement } from '../types/db'
 import { Badge, formatStatus, replacementStatusTone } from './Badge'
 import styles from './ReplacementCard.module.css'
@@ -7,9 +7,10 @@ interface ReplacementCardProps {
   replacement: Replacement
   onMoveToTransit: () => void
   onMarkCompleted: () => void
+  onSendReminder: () => void
 }
 
-export function ReplacementCard({ replacement, onMoveToTransit, onMarkCompleted }: ReplacementCardProps) {
+export function ReplacementCard({ replacement, onMoveToTransit, onMarkCompleted, onSendReminder }: ReplacementCardProps) {
   const dateLabel = new Date(replacement.created_at).toLocaleDateString('en-IN', {
     day: '2-digit',
     month: 'short',
@@ -58,10 +59,16 @@ export function ReplacementCard({ replacement, onMoveToTransit, onMarkCompleted 
       {replacement.status !== 'completed' && (
         <footer className={styles.actions}>
           {replacement.status === 'informing_customer' && (
-            <button type="button" className={styles.secondaryAction} onClick={onMoveToTransit}>
-              <Truck size={14} />
-              Move to transit
-            </button>
+            <>
+              <button type="button" className={styles.whatsappAction} onClick={onSendReminder}>
+                <MessageCircle size={14} />
+                Remind on WhatsApp
+              </button>
+              <button type="button" className={styles.secondaryAction} onClick={onMoveToTransit}>
+                <Truck size={14} />
+                Move to transit
+              </button>
+            </>
           )}
           <button type="button" className={styles.completeAction} onClick={onMarkCompleted}>
             <CheckCircle2 size={14} />

@@ -6,10 +6,14 @@ import { MoveToTransitModal } from '../components/MoveToTransitModal'
 import { ReplacementCard } from '../components/ReplacementCard'
 import { ReplacementStatsBar, type ReplacementStatus } from '../components/ReplacementStatsBar'
 import { SearchBar } from '../components/SearchBar'
+import { WhatsAppNumberModal } from '../components/WhatsAppNumberModal'
 import { useCompleteReplacement } from '../hooks/useCompleteReplacement'
 import { useDebouncedValue } from '../hooks/useDebouncedValue'
 import { useReplacements } from '../hooks/useReplacements'
+import { useUpdateReplacementMobile } from '../hooks/useUpdateReplacementMobile'
 import type { Replacement } from '../types/db'
+import { buildReplacementReminderMessage } from '../lib/whatsappMessages'
+import { openWhatsAppMessage } from '../lib/whatsapp'
 import styles from './ReplacementsPage.module.css'
 
 function matchesReplacementSearch(replacement: Replacement, query: string): boolean {
@@ -41,9 +45,11 @@ export function ReplacementsPage() {
   const [statusFilter, setStatusFilter] = useState<ReplacementStatus | null>(null)
   const [transitTarget, setTransitTarget] = useState<Replacement | null>(null)
   const [completeTarget, setCompleteTarget] = useState<Replacement | null>(null)
+  const [whatsAppTarget, setWhatsAppTarget] = useState<Replacement | null>(null)
 
   const replacementsQuery = useReplacements()
   const completeReplacement = useCompleteReplacement()
+  const updateReplacementMobile = useUpdateReplacementMobile()
 
   const counts = useMemo(() => {
     const items = replacementsQuery.data ?? []
@@ -68,6 +74,21 @@ export function ReplacementsPage() {
     if (!completeTarget) return
     await completeReplacement.mutateAsync(completeTarget.id)
     setCompleteTarget(null)
+  }
+
+  function handleSendReminder(replacement: Replacement) {
+    if (replacement.customer_mobile) {
+      openWhatsAppMessage(replacement.customer_mobile, buildReplacementReminderMessage(replacement))
+    } else {
+      setWhatsAppTarget(replacement)
+    }
+  }
+
+  function handleWhatsAppNumberSubmit(mobile: string) {
+    if (!whatsAppTarget) return
+    updateReplacementMobile.mutate({ id: whatsAppTarget.id, mobile })
+    openWhatsAppMessage(mobile, buildReplacementReminderMessage({ ...whatsAppTarget, customer_mobile: mobile }))
+    setWhatsAppTarget(null)
   }
 
   return (
@@ -113,12 +134,21 @@ export function ReplacementsPage() {
               replacement={replacement}
               onMoveToTransit={() => setTransitTarget(replacement)}
               onMarkCompleted={() => setCompleteTarget(replacement)}
+              onSendReminder={() => handleSendReminder(replacement)}
             />
           )}
         />
       )}
 
       {transitTarget && <MoveToTransitModal replacement={transitTarget} onClose={() => setTransitTarget(null)} />}
+
+      {whatsAppTarget && (
+        <WhatsAppNumberModal
+          customerName={whatsAppTarget.customer_name}
+          onSubmit={handleWhatsAppNumberSubmit}
+          onClose={() => setWhatsAppTarget(null)}
+        />
+      )}
 
       {completeTarget && (
         <ConfirmDialog

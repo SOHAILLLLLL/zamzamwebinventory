@@ -11,11 +11,15 @@ import { SalesTypeTabs, type SalesTab } from '../components/SalesTypeTabs'
 import { SearchBar } from '../components/SearchBar'
 import { SortMenu } from '../components/SortMenu'
 import { StatusFilterChips } from '../components/StatusFilterChips'
+import { WhatsAppNumberModal } from '../components/WhatsAppNumberModal'
 import { useDebouncedValue } from '../hooks/useDebouncedValue'
 import { useDeleteSale } from '../hooks/useDeleteSale'
 import { useSales } from '../hooks/useSales'
 import { useSetSaleDelivered } from '../hooks/useSetSaleDelivered'
+import { useUpdateCustomerMobile } from '../hooks/useUpdateCustomerMobile'
 import type { SaleListItem } from '../types/db'
+import { buildSaleWhatsAppMessage } from '../lib/whatsappMessages'
+import { openWhatsAppMessage } from '../lib/whatsapp'
 import styles from './SalesPage.module.css'
 
 type SaleSort = 'newest' | 'oldest' | 'amount_desc' | 'amount_asc'
@@ -88,10 +92,12 @@ export function SalesPage() {
   const [editSaleTarget, setEditSaleTarget] = useState<SaleListItem | null>(null)
   const [reportOpen, setReportOpen] = useState(false)
   const [reportSelectedSales, setReportSelectedSales] = useState<SaleListItem[] | null>(null)
+  const [whatsAppTarget, setWhatsAppTarget] = useState<SaleListItem | null>(null)
 
   const salesQuery = useSales()
   const deleteSale = useDeleteSale()
   const setSaleDelivered = useSetSaleDelivered()
+  const updateCustomerMobile = useUpdateCustomerMobile()
 
   // Search + paid/unpaid + date filter, but not the type tab — this is the shared base both
   // the tab counts and the tab-filtered list are built from, so counts stay in sync with search.
@@ -171,6 +177,24 @@ export function SalesPage() {
     if (items.length > 0) setReportSelectedSales(items)
   }
 
+  function handleSendWhatsApp(sale: SaleListItem) {
+    if (sale.customer?.mobile) {
+      openWhatsAppMessage(sale.customer.mobile, buildSaleWhatsAppMessage(sale, sale.customer.name))
+    } else {
+      setWhatsAppTarget(sale)
+    }
+  }
+
+  function handleWhatsAppNumberSubmit(mobile: string) {
+    if (!whatsAppTarget) return
+    const customerName = whatsAppTarget.customer?.name || 'Customer'
+    if (whatsAppTarget.customer_id) {
+      updateCustomerMobile.mutate({ id: whatsAppTarget.customer_id, mobile })
+    }
+    openWhatsAppMessage(mobile, buildSaleWhatsAppMessage(whatsAppTarget, customerName))
+    setWhatsAppTarget(null)
+  }
+
   return (
     <div className={styles.page}>
       <div className={styles.controls}>
@@ -234,6 +258,7 @@ export function SalesPage() {
               onOpen={() => setSelectedSale(sale)}
               onDelete={() => setDeleteSaleTarget(sale)}
               onPrintLabel={() => setPrintSales([sale])}
+              onWhatsApp={() => handleSendWhatsApp(sale)}
               selectionMode={selectionMode}
               selected={selectedIds.has(sale.id)}
               onToggleSelect={() => toggleSaleSelected(sale.id)}
@@ -304,6 +329,14 @@ export function SalesPage() {
       )}
 
       {printSales && <PrintSaleLabelsModal sales={printSales} onClose={() => setPrintSales(null)} />}
+
+      {whatsAppTarget && (
+        <WhatsAppNumberModal
+          customerName={whatsAppTarget.customer?.name || 'Customer'}
+          onSubmit={handleWhatsAppNumberSubmit}
+          onClose={() => setWhatsAppTarget(null)}
+        />
+      )}
 
       {reportSelectedSales && (
         <SalesReportModal
