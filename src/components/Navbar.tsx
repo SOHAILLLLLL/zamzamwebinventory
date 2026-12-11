@@ -1,4 +1,4 @@
-import { LogOut, PackageSearch, Receipt, RefreshCw, Users } from 'lucide-react'
+import { HandCoins, LogOut, PackageSearch, Receipt, RefreshCw, Users } from 'lucide-react'
 import { NavLink } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
 import styles from './Navbar.module.css'
@@ -6,6 +6,7 @@ import styles from './Navbar.module.css'
 const links = [
   { to: '/', label: 'Inventory', icon: PackageSearch, end: true },
   { to: '/sales', label: 'Sales', icon: Receipt, end: false },
+  { to: '/dues', label: 'Dues', icon: HandCoins, end: false },
   { to: '/replacements', label: 'Replacements', icon: RefreshCw, end: false },
   { to: '/customers', label: 'Customers', icon: Users, end: false },
 ]

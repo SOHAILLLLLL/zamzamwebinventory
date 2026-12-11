@@ -131,7 +131,36 @@ export interface Replacement {
   created_at: string
 }
 
-export type CustomerSummary = Pick<Customer, 'id' | 'name' | 'mobile' | 'state' | 'city' | 'address'>
+// ── Read-only ledger views (supabase/migrations/006_payments_ledger.sql in the mobile repo,
+// SOHAILLLLLL/zamzammasterapp). All money figures are computed in SQL; never recompute them here.
+
+export type SaleBalanceStatus = 'paid' | 'partial' | 'unpaid'
+
+/** sale_balances: per-sale FIFO allocation of a customer's recorded payments. */
+export interface SaleBalance {
+  sale_id: string
+  customer_id: string | null
+  sale_date: string
+  total_amount: number
+  allocated_paid: number
+  outstanding: number
+  status: SaleBalanceStatus
+  age_days: number
+}
+
+/** customer_outstanding: one row per customer, aging buckets over open sale_balances. */
+export interface CustomerOutstanding {
+  customer_id: string
+  name: string
+  total_outstanding: number
+  bucket_0_30: number
+  bucket_31_60: number
+  bucket_61_90: number
+  bucket_90_plus: number
+  oldest_open_days: number | null
+}
+
+export type CustomerSummary =Pick<Customer, 'id' | 'name' | 'mobile' | 'state' | 'city' | 'address'>
 
 export interface SaleItemListItem extends SaleItem {
   inventory_item: Pick<InventoryItem, 'id' | 'sku' | 'item_name' | 'shelf_location' | 'status'> | null

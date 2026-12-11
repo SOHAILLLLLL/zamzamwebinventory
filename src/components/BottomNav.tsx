@@ -1,10 +1,11 @@
-import { PackageSearch, Receipt, RefreshCw, Users } from 'lucide-react'
+import { HandCoins, PackageSearch, Receipt, RefreshCw, Users } from 'lucide-react'
 import { NavLink } from 'react-router-dom'
 import styles from './BottomNav.module.css'
 
 const tabs = [
   { to: '/', label: 'Inventory', icon: PackageSearch, end: true },
   { to: '/sales', label: 'Sales', icon: Receipt, end: false },
+  { to: '/dues', label: 'Dues', icon: HandCoins, end: false },
   { to: '/replacements', label: 'Replacements', icon: RefreshCw, end: false },
   { to: '/customers', label: 'Customers', icon: Users, end: false },
 ]

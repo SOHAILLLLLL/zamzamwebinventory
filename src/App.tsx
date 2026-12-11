@@ -5,6 +5,7 @@ import { Navbar } from './components/Navbar'
 import { useAuth } from './hooks/useAuth'
 import { CarDetailPage } from './pages/CarDetailPage'
 import { CustomersPage } from './pages/CustomersPage'
+import { DuesPage } from './pages/DuesPage'
 import { InventoryPage } from './pages/InventoryPage'
 import { ItemDetailPage } from './pages/ItemDetailPage'
 import { LoginPage } from './pages/LoginPage'
@@ -26,6 +27,7 @@ function App() {
           <Route path="/items/:sku" element={<ItemDetailPage />} />
           <Route path="/cars/:id" element={<CarDetailPage />} />
           <Route path="/sales" element={<SalesPage />} />
+          <Route path="/dues" element={<DuesPage />} />
           <Route path="/replacements" element={<ReplacementsPage />} />
           <Route path="/customers" element={<CustomersPage />} />
         </Routes>
